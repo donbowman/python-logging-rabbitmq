@@ -340,7 +340,11 @@ def test_oneway_emit_formatting_error_preserves_connection():
         handler.close()
 
 
-def test_remove_request_omits_request_from_published_payload():
+def test_remove_request_omits_request_from_published_payload(monkeypatch):
+    monkeypatch.setattr(
+        "python_logging_rabbitmq.handlers.ExceptionReporter", None
+    )
+
     async def scenario():
         async with create_amqp_mock() as mock:
             handler = RabbitMQHandler(

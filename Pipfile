@@ -3,11 +3,17 @@ name = "pypi"
 url = "https://pypi.org/simple"
 verify_ssl = true
 
+[requires]
+python_version = "3.12"
+
 [dev-packages]
-pytest = "*"
-pytest-mock = "*"
-pytest-cov = "*"
-pytest-runner = "*"
+amqp-mock = "==0.6.2"
+coverage = "==7.18.0"
+Django = "==6.1.4"
+djangorestframework = "==3.18.3"
+pytest = "==9.2.0"
+pytest-cov = "==7.1.0"
+pytest-mock = "==3.17.0"
 
 [packages]
-pika = ">=0.10"
+pika = ">=1.5,<2"

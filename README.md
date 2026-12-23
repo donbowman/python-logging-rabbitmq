@@ -19,7 +19,7 @@ pip install python_logging_rabbitmq
 
 | Version      | Dependency      |
 |--------------|-----------------|
-| &gt;= 2.x    |  Pika == 0.13   |
+| &gt;= 2.x    |  Pika >= 1.5, < 2 |
 | <= 1.1.1     |  Pika <= 0.10   |
 
 
