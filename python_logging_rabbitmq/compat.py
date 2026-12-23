@@ -7,11 +7,13 @@ if sys.version_info[0] == 2:
     from Queue import Queue as Queue
     from Queue import Empty
     from Queue import Full
+    QueueEmpty = Empty
 else:
     text_type = str
     from queue import Queue as Queue
     from queue import Empty
     from queue import Full
+    QueueEmpty = Empty
 
 try:
     import ujson as json  # noqa: F401

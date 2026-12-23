@@ -1,3 +1,4 @@
+import pathlib
 from setuptools import setup
 
 CLASSIFIERS = [
@@ -14,6 +15,8 @@ CLASSIFIERS = [
     'Programming Language :: Python :: 3.5',
     'Programming Language :: Python :: 3.6',
     'Programming Language :: Python :: 3.7',
+    'Programming Language :: Python :: 3.8',
+    'Programming Language :: Python :: 3.9',
 ]
 
 INSTALL_REQUIRES = [
@@ -26,11 +29,16 @@ TEST_REQUIRES = [
     "pytest-mock>=1.10.1",
 ]
 
+HERE = pathlib.Path(__file__).resolve().parent
+README = (HERE / "README.md").read_text()
+
 setup(name='python-logging-rabbitmq',
-    version='2.1.0',
+    version='2.3.0',
 
     url='https://github.com/albertomr86/python-logging-rabbitmq',
     description='Send logs to RabbitMQ from Python/Django',
+    long_description=README,
+    long_description_content_type="text/markdown",
     keywords='logging rabbitmq logs',
     license='MIT',
 
