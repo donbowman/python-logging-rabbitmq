@@ -293,6 +293,27 @@ def test_heartbeat_and_content_type_can_be_overridden():
         oneway.close()
 
 
+def test_explicit_blocked_connection_timeout_is_preserved():
+    params = {"blocked_connection_timeout": 300, "socket_timeout": 10}
+    handler = RabbitMQHandler(connection_params=params)
+    assert handler.connection_params["blocked_connection_timeout"] == 300
+    assert handler.connection_params["heartbeat"] == 60
+    assert handler.connection_params["socket_timeout"] == 10
+
+    oneway = RabbitMQHandlerOneWay(
+        host="127.0.0.1",
+        port=0,
+        get_timeout_seconds=0.05,
+        connection_params=params,
+    )
+    try:
+        assert oneway.connection_params["blocked_connection_timeout"] == 300
+        assert oneway.connection_params["heartbeat"] == 60
+        assert oneway.connection_params["socket_timeout"] == 10
+    finally:
+        oneway.close()
+
+
 def test_pika_logger_state_restored_after_connection_failure(monkeypatch):
     def raise_failure(*args, **kwargs):
         raise RuntimeError("cannot connect")
