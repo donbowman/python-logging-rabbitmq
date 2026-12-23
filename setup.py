@@ -3,7 +3,6 @@ from setuptools import setup
 CLASSIFIERS = [
     'Development Status :: 5 - Production/Stable',
     'Intended Audience :: Developers',
-    'License :: OSI Approved :: MIT License',
     'Operating System :: OS Independent',
     'Programming Language :: Python',
     'Programming Language :: Python :: 2',
@@ -20,11 +19,6 @@ INSTALL_REQUIRES = [
     'pika>=0.13'
 ]
 
-TEST_REQUIRES = [
-    "pytest>=4.3.0",
-    "pytest-cov>=2.6.1",
-    "pytest-mock>=1.10.1",
-]
 
 setup(name='python-logging-rabbitmq',
     version='2.1.0',
@@ -45,7 +39,4 @@ setup(name='python-logging-rabbitmq',
         'dev': ['check-manifest']
     },
 
-    setup_requires=['pytest-runner'],
-    test_suite='tests',
-    tests_require=TEST_REQUIRES,
     zip_safe=True)
