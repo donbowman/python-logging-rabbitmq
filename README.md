@@ -1,6 +1,10 @@
 # python-logging-rabbitmq
 
-[![Build Status](https://travis-ci.org/albertomr86/python-logging-rabbitmq.svg?branch=master)](https://travis-ci.org/albertomr86/python-logging-rabbitmq)
+![Package License](https://img.shields.io/github/license/albertomr86/python-logging-rabbitmq)
+![PyPI - Version](https://img.shields.io/pypi/v/python_logging_rabbitmq)
+![PyPI - Wheel](https://img.shields.io/pypi/wheel/python_logging_rabbitmq)
+![Build Status](https://github.com/albertomr86/python-logging-rabbitmq/workflows/ci/badge.svg)
+
 
 Logging handler to ships logs to RabbitMQ. Compatible with Django.
 
@@ -15,7 +19,7 @@ pip install python_logging_rabbitmq
 
 | Version      | Dependency      |
 |--------------|-----------------|
-| &gt;= 2.x    |  Pika >= 0.13   |
+| &gt;= 2.x    |  Pika == 0.13   |
 | <= 1.1.1     |  Pika <= 0.10   |
 
 
@@ -93,13 +97,13 @@ logger.addHandler(RabbitMQHandler(host='localhost', port=5672))
 
 logger.info('test info')
 logger.debug('test debug')
-logger.warn('test warning')
+logger.warning('test warning')
 ```
 
 The messages will be sent using the following routing keys:
 - myapp.INFO
 - myapp.DEBUG
-- myapp.WARN
+- myapp.WARNING
 
 For an explanation about topics and routing keys go to https://www.rabbitmq.com/tutorials/tutorial-five-python.html
 
@@ -143,6 +147,8 @@ These are the configuration allowed:
 | message_headers       | A dictionary of headers to be published with the message.                                                                                | None                                  |
 | record_fields         | A set of attributes that should be preserved from the record object.                                                                     | None                                  |
 | exclude_record_fields | A set of attributes that should be ignored from the record object.                                                                       | None                                  |
+| heartbeat             | Lower bound for heartbeat timeout.                                                                                                       | 60                                    |
+| content_type          | The format of the message sent to the queue.                                                                                             | text/plain                            |
 | send_callback         | A function taking a single int invoked with the number of succesfully sent messages. Useful for instrumentation.                         | None                                  |
 | send_fail_callback    | A function taking a single int invoked with the number of failed messages. Useful for instrumentation.                                   | None                                  |
 | dropped_record_callback | A function taking a single int invoked when a record is dropped (e.g. failed after max retries or queue full). Useful for instrumentation. | None                                |
@@ -326,24 +332,8 @@ LOGGING = {
 ```
 
 ## Releases
-| Date         | Version | Notes                                                    |
-|--------------|---------|----------------------------------------------------------|
-| Mar 10, 2019 | 1.1.1   | Removed direct dependency with Django. Integration with [Travis CI](https://travis-ci.org/). Configuration for tests. Using [pipenv](https://github.com/pypa/pipenv). |
-| May 04, 2018 | 1.0.9   | Fixed exchange_type parameter in channel.exchange_declare (Thanks to [@cklos](https://github.com/cklos)). |
-| Mar 21, 2018 | 1.0.8   | Allowing message headers (Thanks to [@merretbuurman](https://github.com/merretbuurman)). |
-| May 15, 2017 | 1.0.7   | Adding support to customize the routing_key (Thanks to [@hansyulian](https://github.com/hansyulian)). |
-| Mar 30, 2017 | 1.0.6   | Fix compatibility with python3 in RabbitMQHandlerOneWay (by [@sactre](https://github.com/sactre)). |
-| Mar 28, 2017 | 1.0.5   | Explicit local imports.                                  |
-| Mar 16, 2017 | 1.0.4   | Added new handler RabbitMQHandlerOneWay (by [@wallezhang](https://github.com/wallezhang)). |
-| Mar 14, 2017 | 1.0.3   | Added config parameter close_after_emit.                 |
-| Dec 21, 2016 | 1.0.2   | Minor fixes.                                             |
-| Dec 21, 2016 | 1.0.1   | Minor fixes.                                             |
-| Dec 21, 2016 | 1.0.0   | Initial release.                                         |
 
-## What's next?
-- Let's talk about tests.
-- Issues, pull requests, suggestions are welcome.
-- Fork and improve it. Free for all.
+[CHANGELOG](./CHANGELOG.md)
 
 ## Similar efforts
 - MQHandler (https://github.com/ziXiong/MQHandler)

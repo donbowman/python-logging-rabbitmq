@@ -24,7 +24,9 @@ class RabbitMQHandler(logging.Handler):
         close_after_emit=False,
         fields=None, fields_under_root=True, message_headers=None,
         record_fields=None, exclude_record_fields=None,
-        send_callback=None, send_fail_callback=None):
+        send_callback=None, send_fail_callback=None,
+        heartbeat=60,
+        content_type='text/plain'):
         # Initialize the handler.
         #
         # :param level:                 Logs level.
@@ -44,10 +46,12 @@ class RabbitMQHandler(logging.Handler):
         # :param close_after_emit:      Close connection after emit the record?
         # :param fields:                Send these fields as part of all logs.
         # :param fields_under_root:     Merge the fields in the root object.
-        # :record_fields                A set of attributes that should be preserved from the record object.
-        # :exclude_record_fields        A set of attributes that should be ignored from the record object.
+        # :record_fields:               A set of attributes that should be preserved from the record object.
+        # :exclude_record_fields:       A set of attributes that should be ignored from the record object.
         # :send_callback:               A function taking one int (num_send) called on send. Optional.
         # :send_failure_callback:       A function taking one int (num_send) called on failure to send. Optional.
+        # :heartbeat:                   Lower bound for heartbeat timeout.
+        # :content_type:                The format of the message sent to the queue.
 
         super(RabbitMQHandler, self).__init__(level=level)
 
@@ -65,13 +69,14 @@ class RabbitMQHandler(logging.Handler):
         # @see: http://pika.readthedocs.io/en/0.10.0/modules/parameters.html#pika.connection.ConnectionParameters
         conn_params = connection_params if isinstance(connection_params, dict) else {}
         self.connection_params = conn_params.copy()
-        self.connection_params.update(dict(host=host, port=port, heartbeat=0))
+        self.connection_params.update(dict(host=host, port=port, heartbeat=heartbeat, blocked_connection_timeout=150))
 
         if username and password:
             self.connection_params['credentials'] = credentials.PlainCredentials(username, password)
 
         # Extra params for message publication
         self.message_headers = message_headers
+        self.content_type = content_type
 
         # Save routing-key formatter.
         self.routing_key_formatter = routing_key_formatter
@@ -172,7 +177,8 @@ class RabbitMQHandler(logging.Handler):
                 body=formatted,
                 properties=pika.BasicProperties(
                     delivery_mode=2,
-                    headers=self.message_headers
+                    headers=self.message_headers,
+                    content_type=self.content_type
                 )
             )
 

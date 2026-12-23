@@ -57,7 +57,9 @@ class RabbitMQHandlerOneWay(logging.Handler):
         get_timeout_seconds=10,
         retry_delay=1.0,
         max_retry_delay=30.0,
-        max_queue_size=0):
+        max_queue_size=0,
+        heartbeat=60,
+        content_type='text/plain'):
         # Initialize the handler.
         #
         # :param level:                 Logs level.
@@ -92,6 +94,8 @@ class RabbitMQHandlerOneWay(logging.Handler):
         # :max_queue_size:              Maximum number of records to buffer in memory while the broker is
         #                               unreachable. 0 (default) means unbounded. When the queue is full,
         #                               new records are dropped and dropped_record_callback is invoked.
+        # :heartbeat:                   Lower bound for heartbeat timeout.
+        # :content_type:                The format of the message sent to the queue.
 
         super(RabbitMQHandlerOneWay, self).__init__(level=level)
 
@@ -114,16 +118,14 @@ class RabbitMQHandlerOneWay(logging.Handler):
         # @see: http://pika.readthedocs.io/en/0.10.0/modules/parameters.html#pika.connection.ConnectionParameters
         conn_params = connection_params if isinstance(connection_params, dict) else {}
         self.connection_params = conn_params.copy()
-        self.connection_params.update(dict(host=host, port=port))
-        # Enable AMQP heartbeats so a dead/half-open broker connection is
-        # detected instead of blocking forever. Callers may override.
-        self.connection_params.setdefault('heartbeat', 60)
+        self.connection_params.update(dict(host=host, port=port, heartbeat=heartbeat, blocked_connection_timeout=150))
 
         if username and password:
             self.connection_params['credentials'] = credentials.PlainCredentials(username, password)
 
         # Extra params for message publication
         self.message_headers = message_headers
+        self.content_type = content_type
 
         # Save routing-key formatter.
         self.routing_key_formatter = routing_key_formatter
@@ -278,7 +280,8 @@ class RabbitMQHandlerOneWay(logging.Handler):
                         body=record,
                         properties=pika.BasicProperties(
                             delivery_mode=2,
-                            headers=self.message_headers
+                            headers=self.message_headers,
+                            content_type=self.content_type
                         )
                     )
                     retry_record = False
@@ -337,6 +340,9 @@ class RabbitMQHandlerOneWay(logging.Handler):
         self.stopped.set()
 
     def emit(self, record):
+        if not hasattr(self, 'queue') or self.stopped.is_set():
+            return
+
         try:
             if self.routing_key_formatter:
                 routing_key = self.routing_key_formatter(record)
@@ -413,6 +419,7 @@ class RabbitMQHandlerOneWay(logging.Handler):
                             self.queue.task_done()
                         except Exception:
                             pass
+                del self.queue
         finally:
             self.release()
             super(RabbitMQHandlerOneWay, self).close()
